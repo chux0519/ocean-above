@@ -690,18 +690,18 @@ body.static .reveal, body.static .f, body.static .grow, body.static .growy, body
 
 <!-- =========================== W0 =========================== -->
 <section class="slide" id="W0" data-track="i t s" data-crumb="map">
-  <!-- notes: 我的方法论分五步。agy、Claude Code、pstack 里对应的叫法点一下再出现。最后引 Osmani 的三种债：意图债要人写下来，认知债靠验证和读代码还，技术债靠规则和测试还。 -->
+  <!-- notes: 我的方法论分五步。点一下引 Osmani 的三种债：意图债要人写下来，认知债靠验证和读代码还，技术债靠规则和测试还。 -->
   <div class="chrome"><span class="brand">Ocean Above</span><span class="crumbs"></span></div>
   <div class="frame" style="gap:22px;">
     <div class="head reveal" style="--i:0"><div class="kick">后面每一节讲一步</div><h2>我的方法论：五步</h2></div>
     <div class="steps5">
-      <div class="s6 reveal" style="--i:1"><span class="n">1</span><b>对齐和计划</b><p>我定要点，AI 扩写成设计和计划，我 review 后才开工</p><span class="tool f" data-f="1">agy <code>/grill-me</code> <code>/plan</code> · Claude Code plan mode</span></div>
-      <div class="s6 reveal" style="--i:2"><span class="n">2</span><b>评审</b><p>开工前，另一个更强的 AI 只读挑毛病</p><span class="tool f" data-f="1">pstack interrogate · 独立评审</span></div>
-      <div class="s6 reveal" style="--i:3"><span class="n">3</span><b>并行执行</b><p>协调者拆任务，worker 各写一个分支，按难度选模型</p><span class="tool f" data-f="1">agy <code>/swarm</code> · subagents · herdr-core</span></div>
-      <div class="s6 reveal" style="--i:4"><span class="n">4</span><b>验证</b><p>说“做完了”不算，要拿出跑过的结果</p><span class="tool f" data-f="1">测试 · 评测 · trace</span></div>
-      <div class="s6 reveal" style="--i:5"><span class="n">5</span><b>沉淀</b><p>踩过的坑写成规则或测试，下次自动检查</p><span class="tool f" data-f="1">agy <code>/learn</code> · pstack <code>/correct</code></span></div>
+      <div class="s6 reveal" style="--i:1"><span class="n">1</span><b>对齐和计划</b><p>我先做设计，AI 扩写，我 review 后才开工</p></div>
+      <div class="s6 reveal" style="--i:2"><span class="n">2</span><b>评审</b><p>开工前，另一个更强的 AI 只读挑毛病</p></div>
+      <div class="s6 reveal" style="--i:3"><span class="n">3</span><b>并行执行</b><p>协调者拆任务，worker 各写一个分支，按难度选模型</p></div>
+      <div class="s6 reveal" style="--i:4"><span class="n">4</span><b>验证</b><p>说“做完了”不算，要拿出跑过的结果</p></div>
+      <div class="s6 reveal" style="--i:5"><span class="n">5</span><b>沉淀</b><p>踩过的坑写成规则或测试，下次自动检查</p></div>
     </div>
-    <div class="f" data-f="2" style="display:grid; grid-template-columns: 1000px 1fr; gap:28px; align-items:center;">
+    <div class="f" data-f="1" style="display:grid; grid-template-columns: 1000px 1fr; gap:28px; align-items:center;">
       <div class="xq"><img src="evidence/shots/osmani-intent-debt.png" alt="Technical debt lives in your code. Cognitive debt lives in your head. Intent debt lives in the artifacts you may never have written" style="width:1000px;"><span class="xs">Addy Osmani《The Intent Debt》· O'Reilly Radar，2026-08-15</span></div>
       <div class="nl" style="gap:10px;">
         <div class="row" style="font-size:22px;"><b>意图债</b>：目标、约束、理由要写下来，AI 替你还不了 → 第 1 步</div>
@@ -710,7 +710,7 @@ body.static .reveal, body.static .f, body.static .grow, body.static .growy, body
       </div>
     </div>
   </div>
-  <div class="chrome bottom"><span>这个项目没用 agy 和 pstack；我用的是 Claude Code + 自己的 pfstack，列出来方便对照</span><span class="pagenum"></span></div>
+  <div class="chrome bottom"><span>工具：Claude Code + 我自己的 pfstack + herdr-core</span><span class="pagenum"></span></div>
 </section>
 
 <!-- =========================== S02 =========================== -->
@@ -772,19 +772,22 @@ body.static .reveal, body.static .f, body.static .grow, body.static .growy, body
 
 <!-- =========================== AP =========================== -->
 <section class="slide" id="AP" data-track="i t" data-crumb="align">
-  <!-- notes: 对齐和计划。我先定要点（回答 AI 的选择题、定规则），再让 AI 写设计文档和架构图，我 review 后改了几处，开工前再让 Fable 只读评审，找出 2 个 P0。之后每一轮都是“计划 + 验收标准 → 我确认 → 开工”，最多 3 轮。 -->
+  <!-- notes: 对齐和计划。不让 AI 直接写代码，否则欠意图债；设计自己做，不放弃思考。我写粗稿，和 AI 互相提问、回答；AI 扩写设计文档、mermaid 架构图、流程图，我 review 再循环；开工前 Fable 只读评审，2 个 P0。之后每一轮都是“计划 + 验收标准 → 我确认 → 开工”，最多 3 轮。 -->
   <div class="chrome"><span class="brand">Ocean Above</span><span class="crumbs"></span></div>
   <div class="frame" style="gap:22px;">
-    <div class="head reveal" style="--i:0"><div class="kick">1 · 对齐和计划 · 11-23 14:22 → 16:07 · 第一个产品代码提交在 16:21</div><h2>我定要点，AI 扩写，两轮 review 后才开工</h2></div>
+    <div style="display:grid; grid-template-columns: 1fr 600px; gap:32px; align-items:end;">
+      <div class="head reveal" style="--i:0"><div class="kick">1 · 对齐和计划 · 11-23 14:22 → 16:07 · 第一个产品代码提交在 16:21</div><h2>我先做设计，AI 扩写，两轮 review 后才开工</h2></div>
+      <div class="xq reveal" style="--i:0"><img src="evidence/shots/x-osmani-brief.png" alt="Your prompt is a reflection of your understanding of the problem... Write your own request brief in your own words before you ask for help. Describe the audience, out-of-scope items, and the definition of done." style="width:600px;"><span class="xs">Addy Osmani《Critical thinking when agents do the work》· X，2026-11-03</span></div>
+    </div>
     <div class="pipe4">
-      <div class="p4 reveal" style="--i:1"><span class="pn">我定要点</span><span class="pt2">14:22–14:44</span>
-        <p>AI 先猜：Next.js + SQLite，问要不要用 Claude API。我改成 FastAPI + DeepSeek。</p>
-        <p>定规则：“任何涉及到计算的点，我们都自己写逻辑”；只在显示时舍入；下单前 double check；每轮对照作业检查。</p></div>
+      <div class="p4 reveal" style="--i:1"><span class="pn">我先做设计</span><span class="pt2">14:22–14:44</span>
+        <p>不让 AI 直接写代码，免得欠下意图债。我定功能范围和约束、实现原则、技术栈、业务流程，写成粗稿，和 AI 互相提问、回答。</p>
+        <p>AI 建议 Next.js + SQLite、全用 TS、Claude API；我改成 FastAPI + DeepSeek。规则：“任何涉及到计算的点，我们都自己写逻辑”；只在显示时舍入；下单前 double check。</p></div>
       <div class="p4 f" data-f="1"><span class="pn">AI 扩写</span><span class="pt2">14:48</span>
-        <p>“先写出现阶段我们的设计文档，放到 docs 下面，我 review……等我 review 再开动”</p>
-        <p>设计文档、mermaid 架构图、计划，由 AI 写出第一版。</p></div>
+        <p>设计文档、mermaid 架构图、流程图，由 AI 写出第一版。</p>
+        <p>我 review，再回到上一步，直到没问题：“等我 review 再开动”。</p></div>
       <div class="p4 f" data-f="2"><span class="pn">我 review</span><span class="pt2">15:08–15:14</span>
-        <p>提了流式输出优先、Google 登录。</p>
+        <p>加了流式输出、Google 登录。</p>
         <p>想把航班做成 MCP server，6 分钟后自己收回：“mcp 对于现在的版本有点 overkill 了”。</p></div>
       <div class="p4 hot f" data-f="3"><span class="pn">更强的 AI review</span><span class="pt2">15:47 → 15:52</span>
         <p>另开 Fable 5.2 只读评审：<b>2 个 P0</b>、7 个 P1、9 个 P2。</p>
@@ -1712,24 +1715,24 @@ body.static .reveal, body.static .f, body.static .grow, body.static .growy, body
 
 <!-- =========================== T3 =========================== -->
 <section class="slide" id="T3" data-track="i t" data-crumb="end">
-  <!-- notes: take-home 第 5 问。三条没做好的，每条有下一步；再说真的航空公司 bot 还差什么，以及哪些结构可以保留。DESIGN.md §5、§7。 -->
+  <!-- notes: 局限三条，不展开细节；再说做成商业产品还缺什么，以及哪些结构可以保留。DESIGN.md §5、§7。 -->
   <div class="chrome"><span class="brand">Ocean Above</span><span class="crumbs"></span></div>
   <div class="frame" style="gap:26px;">
     <div class="head reveal" style="--i:0"><div class="kick">局限和下一步 · DESIGN.md §5、§7</div><h2>局限性，和做成商业产品还要什么</h2></div>
-    <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:36px; align-items:start;">
+    <div style="display:grid; grid-template-columns: 1fr 1.15fr; gap:36px; align-items:start;">
       <div style="display:flex; flex-direction:column; gap:16px;">
-        <div class="note warn reveal" style="--i:1;"><span class="nt">1 · 只能跑一个进程</span>会话锁、并发名额、Stop 的运行表都在进程内存里，第二个进程看不到，所以现在只跑一个 worker。下一步：锁放进数据库，再换 PostgreSQL。</div>
-        <div class="note warn reveal" style="--i:2;"><span class="nt">2 · 回复检查有盲区</span>只核对数字有没有出处，不核对它是不是这条航线的；用文字写的数字、翻译成中文的城市名查不出来。卡片只用服务端的值渲染，所以卡片上的事实不受影响。</div>
-        <div class="note warn reveal" style="--i:3;"><span class="nt">3 · 模型偶尔多弹一张确认卡</span>bench 里每个配置 135 次各出现 1 次。订不了票，但多打扰了用户一次。</div>
+        <div class="note warn reveal" style="--i:1;"><span class="nt">1 · 只能跑一个进程</span>有些状态存在进程内存里。</div>
+        <div class="note warn reveal" style="--i:2;"><span class="nt">2 · 回复检查有盲区</span>卡片上的数字由代码直接给，不受影响。</div>
+        <div class="note warn reveal" style="--i:3;"><span class="nt">3 · 偶尔多弹一张确认卡</span>订不了票，只是多打扰用户一次。</div>
       </div>
       <div class="flow f" data-f="1">
         <span class="fh">做成商业产品，还要这些</span>
         <ol>
-          <li><b>业务</b>：真实时刻表和转机时间、座位库存、票价规则和税费；付款成功才出票，订单进航司自己的订座系统。</li>
-          <li><b>工程</b>：多实例时锁放进数据库、换 PostgreSQL；准备备用模型和服务商。</li>
-          <li><b>安全合规</b>：航司自己的账号体系，对话数据的保留和删除，每次出票决定的审计日志，支付不经过 agent。</li>
-          <li><b>运营</b>：盯住安全信号（回复被换掉的比例、多弹的确认卡）、延迟和成本；prompt 或模型改动先过评测再逐步放量；能转人工。</li>
-          <li><b>结构可以留下</b>：模型只理解意图、调工具；出票仍是用户对这一份报价的一次性确认。</li>
+          <li><b>业务</b>：真实的航班、库存和票价；付款后才出票。</li>
+          <li><b>工程</b>：多实例、备用模型；模型 bench、发布环境、CI/CD 流程正规化。</li>
+          <li><b>安全合规</b>：账号体系、数据保留、出票审计。</li>
+          <li><b>运营</b>：盯安全信号、延迟和成本；能转人工。</li>
+          <li><b>结构可以留下</b>：模型只理解意图、调工具；出票由用户自己确认。</li>
         </ol>
       </div>
     </div>
@@ -1768,6 +1771,7 @@ body.static .reveal, body.static .f, body.static .grow, body.static .growy, body
       <div><b>Google Antigravity CLI（agy）斜杠命令</b><span>antigravity.google/docs/slash-commands</span></div>
       <div><b>Addy Osmani，《A practical guide to shipping with Claude Code》</b><span>x.com/addyosmani/status/2125492213903978917 · claude.dev/blog/the-work-after-you-open-a-pr</span></div>
       <div><b>Addy Osmani，《The Intent Debt》</b><span>oreillyradar.substack.com/p/the-intent-debt</span></div>
+      <div><b>Addy Osmani，《Critical thinking when agents do the work》</b><span>x.com/addyosmani/status/2117512471930167377</span></div>
       <div><b>Lauren Tan（poteto），pstack</b><span>github.com/cursor/plugins/tree/main/pstack</span></div>
       <div><b>pfstack（我的流程）</b><span>github.com/chux0519/pfstack</span></div>
       <div><b>Shi, Gan, Jiang，《From Seeing to Reporting》（FSR，Quotr AI）</b><span>arXiv:2610.25503</span></div>

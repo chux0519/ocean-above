@@ -55,6 +55,9 @@ Agreed with the homelab agent ("potafree.net", hc machine `homelab`) on 2026-11-
   messages), then start the old image.
 
 ## Deploy log
+- 2026-12-01 talk v2 update (#8): slides 4, 5 (AP, with the Osmani "Critical thinking" quote) and 17 reworked, a
+  reference added, presenter view tracks edits against the original notes. Docs only: git bundle to the VPS; the Caddyfile
+  did not change, so no container restart.
 - 2026-12-01 `a29f949` (+ this entry): talk v2 (#6, #7). Docs and Caddyfile only, no image build: git bundle to the VPS →
   `docker compose restart proxy` (the Caddyfile is a single-file bind mount, so a changed file needs a restart). `/talk/` → 302
   `/talk/v2/D-ocean.html?track=interview`; the first deck stays at `/talk/vibe-process.html`. Only the deck, presenter view,
