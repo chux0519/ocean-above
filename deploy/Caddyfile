@@ -20,7 +20,8 @@
 		@private path /tools/* /png/* *.py *.sh *.md
 		respond @private 404
 		root * /srv/talk
-		rewrite / /vibe-process.html
+		# /talk/ opens the current deck; the first deck stays at /talk/vibe-process.html.
+		redir / /talk/v2/D-ocean.html?track=interview 302
 		file_server
 	}
 

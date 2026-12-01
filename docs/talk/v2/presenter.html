@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>演讲者视图 · Ocean Above</title>
+<style>
+@font-face { font-family: Geist; src: url(assets/fonts/Geist-Variable.woff2) format("woff2"); font-weight: 100 900; }
+:root { --bg:#19191B; --s:#222225; --b:#34343A; --i:#ECECEE; --i2:#A9A9B0; --a:#7FB3E6; --w:#E0A040; --o:#6FCF97; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--i); font: 16px/1.6 Geist, "PingFang SC", "Noto Sans SC", sans-serif; }
+.wrap { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; height: 100%; padding: 16px; }
+.left { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.cur, .nxt { position: relative; background: #000; border: 1px solid var(--b); border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; }
+.cur iframe, .nxt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.lbl { font: 600 13px/1 Geist, sans-serif; color: var(--i2); letter-spacing: .04em; margin-bottom: 6px; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.box { background: var(--s); border: 1px solid var(--b); border-radius: 12px; padding: 12px 14px; }
+.big { font: 600 34px/1.1 Geist, sans-serif; font-variant-numeric: tabular-nums; }
+.small { color: var(--i2); font-size: 14px; }
+.notes { flex: 1; background: var(--s); border: 1px solid var(--b); border-radius: 12px; padding: 18px 24px; overflow: auto; min-height: 0; }
+.notes h2 { margin: 0 0 10px; font-size: 22px; font-weight: 600; }
+.notes p, .notes li { font-size: 22px; line-height: 1.7; margin: 0 0 8px; }
+.notes p.screen { font-size: 15px; color: var(--i2); border-left: 3px solid var(--b); padding-left: 10px; }
+.notes p.todo { font-size: 17px; color: var(--w); }
+.notes .cue { color: var(--a); font-weight: 600; font-size: .8em; }
+.notes code { background: #2c2c31; padding: 1px 5px; border-radius: 4px; font-size: .85em; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 14px; color: var(--i); background: #2c2c31; border: 1px solid var(--b); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+button:hover { border-color: var(--a); }
+.warn { color: var(--w); }
+.notes.editing #nbody { outline: 2px dashed var(--a); outline-offset: 6px; border-radius: 4px; min-height: 3em; }
+.edited { display: inline-block; margin-left: 10px; font: 600 12px/1 Geist, sans-serif; color: var(--w); border: 1px solid var(--w); border-radius: 999px; padding: 4px 8px; vertical-align: middle; }
+button.on { border-color: var(--a); color: var(--a); }
+.steps { display: flex; gap: 5px; margin-top: 8px; }
+.steps i { width: 14px; height: 6px; border-radius: 3px; background: #3a3a40; }
+.steps i.on { background: var(--a); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <div><div class="lbl">当前（观众看到的）</div>
+    <div class="cur"><iframe id="cur" title="当前页"></iframe></div></div>
+    <div class="notes" id="notes"><h2>讲稿</h2><p class="small">还没有收到当前页。</p></div>
+  </div>
+  <div class="side">
+    <div>
+      <div class="lbl">下一页</div>
+      <div class="nxt"><iframe id="nxt" title="下一页"></iframe></div>
+    </div>
+    <div class="meta">
+      <div class="box"><div class="lbl">已用时间</div><div class="big" id="clock">00:00</div><div class="small" id="target"></div></div>
+      <div class="box"><div class="lbl">页 / 步</div><div class="big" id="pos">– / –</div><div class="steps" id="steps"></div></div>
+    </div>
+    <div class="btns">
+      <button id="bPrev">← 上一步</button><button id="bNext">下一步 →</button>
+      <button id="bReset">计时清零</button><button id="bFont">字号</button>
+      <button id="bEdit">编辑讲稿</button><button id="bRevert">恢复本页原稿</button><button id="bExport">导出改动</button>
+    </div>
+    <div class="small" id="status">等待主窗口……在放映窗口按 P 打开本页，两个窗口会自动同步。</div>
+  </div>
+</div>
+<script src="presenter-notes.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const track = q.get('track') || 'tech';
+const TARGET = { interview: 15, tech: 33, short: 7 }[track];
+const base = 'D-ocean.html?mirror' + (q.get('track') ? '&track=' + q.get('track') : '');
+const cur = document.getElementById('cur'), nxt = document.getElementById('nxt');
+cur.src = base; nxt.src = base + '&static';
+document.getElementById('target').textContent = TARGET ? `目标约 ${TARGET} 分钟` : '';
+const main = window.opener;
+let last = null, t0 = Date.now(), fontScale = 1;
+
+// ---- 讲稿编辑：只存在本浏览器的 localStorage 里，不改 md 文件 ----
+let editing = false, shownId = null;
+const key = id => `oa-notes:${track}:${id}`;
+const orig = id => (window.NOTES?.[track] || {})[id];
+function drawNotes(id) {
+  shownId = id;
+  const n = orig(id), saved = localStorage.getItem(key(id));
+  const body = saved ?? (n ? n.html : `<p class="small">这一页在 ${track} 讲稿里没有对应段落。</p>`);
+  document.getElementById('notes').innerHTML =
+    `<h2>${id}${n ? ' · ' + n.title : ''}${saved != null ? '<span class="edited">已修改（本浏览器）</span>' : ''}</h2><div id="nbody">${body}</div>`;
+  const nb = document.getElementById('nbody');
+  nb.contentEditable = editing ? 'true' : 'false';
+  nb.addEventListener('input', () => {
+    localStorage.setItem(key(id), nb.innerHTML);
+    const h = document.querySelector('#notes h2');
+    if (!h.querySelector('.edited')) h.insertAdjacentHTML('beforeend', '<span class="edited">已修改（本浏览器）</span>');
+  });
+  if (fontScale !== 1) fontApply();
+}
+function fontApply() { document.querySelectorAll('#nbody p:not(.screen):not(.todo), #nbody li').forEach(x => x.style.fontSize = (22 * fontScale) + 'px'); }
+function editedIds() {
+  const out = [];
+  for (let k = 0; k < localStorage.length; k++) { const x = localStorage.key(k); if (x.startsWith(`oa-notes:${track}:`)) out.push(x.slice(`oa-notes:${track}:`.length)); }
+  return out;
+}
+function toText(html) {
+  const div = document.createElement('div'); div.innerHTML = html;
+  div.querySelectorAll('p.screen').forEach(p => p.textContent = '**屏幕**：' + p.textContent);
+  div.querySelectorAll('li').forEach(li => li.textContent = '- ' + li.textContent);
+  div.querySelectorAll('p, li, div, br').forEach(e => e.insertAdjacentText('afterend', '\n'));
+  return div.textContent.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function send(cmd) { if (main && !main.closed) main.postMessage({ oa: 'cmd', cmd }, '*'); }
+function mirror(frame, i, step) { frame.contentWindow?.postMessage({ oa: 'state', i, step }, '*'); }
+
+function render(d) {
+  last = d;
+  document.getElementById('pos').textContent = `${d.i + 1} / ${d.n}`;
+  document.getElementById('steps').innerHTML = Array.from({ length: d.max }, (_, k) => `<i class="${k < d.step ? 'on' : ''}"></i>`).join('');
+  mirror(cur, d.i, d.step);
+  if (d.i + 1 < d.n) { nxt.style.visibility = 'visible'; mirror(nxt, d.i + 1, 'end'); } else nxt.style.visibility = 'hidden';
+  if (d.id !== shownId) drawNotes(d.id);
+  document.getElementById('status').textContent = '已同步。在这里按 ← → 或空格也能翻页。';
+  document.getElementById('status').classList.remove('warn');
+}
+
+addEventListener('message', e => {
+  const d = e.data;
+  if (d && d.oa === 'state') render(d);
+  if (d && d.oa === 'mirror-ready' && last) { mirror(cur, last.i, last.step); if (last.i + 1 < last.n) mirror(nxt, last.i + 1, 'end'); }
+});
+function hello() { if (main && !main.closed) main.postMessage({ oa: 'hello' }, '*'); }
+hello(); cur.addEventListener('load', hello); nxt.addEventListener('load', hello);
+if (!main) { const st = document.getElementById('status'); st.textContent = '没有找到主窗口：请在放映页（D-ocean.html）按 P 打开本页。'; st.classList.add('warn'); }
+
+addEventListener('keydown', e => {
+  if (e.target.isContentEditable) { if (e.key === 'Escape') document.getElementById('bEdit').click(); return; }
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); send('next'); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); send('prev'); }
+});
+document.getElementById('bNext').onclick = () => send('next');
+document.getElementById('bPrev').onclick = () => send('prev');
+document.getElementById('bReset').onclick = () => { t0 = Date.now(); };
+document.getElementById('bFont').onclick = () => { fontScale = fontScale >= 1.4 ? 0.85 : +(fontScale + 0.15).toFixed(2); fontApply(); };
+document.getElementById('bEdit').onclick = () => {
+  editing = !editing;
+  const b = document.getElementById('bEdit'), nb = document.getElementById('nbody');
+  b.classList.toggle('on', editing); b.textContent = editing ? '完成编辑（Esc）' : '编辑讲稿';
+  document.getElementById('notes').classList.toggle('editing', editing);
+  if (nb) { nb.contentEditable = editing ? 'true' : 'false'; if (editing) nb.focus(); }
+  const st = document.getElementById('status');
+  st.textContent = editing ? '编辑中：改动自动存在这个浏览器里。编辑时方向键用来移动光标，按 Esc 或“完成编辑”回到翻页。' : '已退出编辑。在这里按 ← → 或空格翻页。';
+};
+document.getElementById('bRevert').onclick = () => {
+  if (!shownId || localStorage.getItem(key(shownId)) == null) return;
+  if (!confirm(`丢掉 ${shownId} 的改动，恢复成 md 生成的原稿？`)) return;
+  localStorage.removeItem(key(shownId)); drawNotes(shownId);
+};
+document.getElementById('bExport').onclick = () => {
+  const ids = editedIds();
+  if (!ids.length) { alert('这个版本（' + track + '）还没有改动。'); return; }
+  const md = `# 演讲者视图里的讲稿改动（${track}，${new Date().toLocaleString()}）\n\n按页替换 talk-${track}.md 里对应的段落，然后运行 python3 build-notes.py。\n\n` +
+    ids.map(id => `### ${id} ${orig(id)?.title || ''}\n\n${toText(localStorage.getItem(key(id)))}\n`).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+  a.download = `notes-edits-${track}.md`; a.click(); URL.revokeObjectURL(a.href);
+};
+setInterval(() => {
+  const s = Math.floor((Date.now() - t0) / 1000), m = Math.floor(s / 60);
+  const el = document.getElementById('clock');
+  el.textContent = `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  el.style.color = TARGET && m >= TARGET ? '#E0A040' : '';
+}, 500);
+</script>
+</body>
+</html>

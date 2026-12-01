@@ -1,0 +1,33 @@
+# Only the deck and what it loads are published (user, 2026-12-01). Scripts, notes, drafts and
+# Q&A prep stay local: the repo is public.
+*
+!.gitignore
+!D-ocean.html
+!presenter.html
+!prompt-history.html
+!assets/
+!assets/fonts/
+!assets/fonts/*
+!evidence/
+!evidence/shots/
+!evidence/phoenix/
+!export/
+!export/Ocean-Above-interview.pdf
+!evidence/phoenix/phx-02-turn.png
+!evidence/phoenix/phx-03-routing.png
+!evidence/phoenix/phx-06-recheck.png
+!evidence/phoenix/phx-h1-zh-unknown-city.png
+!evidence/phoenix/phx-h3-false-booked.png
+!evidence/shots/cg-06-static-review.png
+!evidence/shots/it03-first-ui.png
+!evidence/shots/it04-timetable-proposal.png
+!evidence/shots/it07-ambiguous-light.png
+!evidence/shots/it07-final-dark.png
+!evidence/shots/it07-final-light.png
+!evidence/shots/l3-real-limit.png
+!evidence/shots/osmani-intent-debt.png
+!evidence/shots/x-osmani-architect.png
+!evidence/shots/x-osmani-called.png
+!evidence/shots/x-osmani-report.png
+!evidence/shots/x-osmani-rule2.png
+!evidence/shots/x-osmani-three.png
