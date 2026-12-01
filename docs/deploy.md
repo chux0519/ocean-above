@@ -55,6 +55,11 @@ Agreed with the homelab agent ("potafree.net", hc machine `homelab`) on 2026-11-
   messages), then start the old image.
 
 ## Deploy log
+- 2026-12-01 `a29f949` (+ this entry): talk v2 (#6, #7). Docs and Caddyfile only, no image build: git bundle to the VPS →
+  `docker compose restart proxy` (the Caddyfile is a single-file bind mount, so a changed file needs a restart). `/talk/` → 302
+  `/talk/v2/D-ocean.html?track=interview`; the first deck stays at `/talk/vibe-process.html`. Only the deck, presenter view,
+  fonts, the screenshots it loads and the interview PDF are tracked (`docs/talk/v2/.gitignore`); scripts and notes stay
+  local (`presenter-notes.js` 404). Checks on the VPS: `/api/health` 200, `/talk` 308, deck / presenter / PDF 200, noindex.
 - 2026-11-24 `00c072d`: talk slides at `/talk/` (#3, #4): Caddy serves `docs/talk` read-only from the `proxy` service
   (`X-Robots-Tag: noindex, nofollow`; `tools/`, `png/`, `*.py`, `*.sh`, `*.md` → 404). `release_vps.sh` failed at the image
   build on the homelab (Docker Hub `docker/dockerfile:1` token fetch timed out over IPv6, twice); api and web had no change
