@@ -17,7 +17,7 @@
 	redir /talk /talk/ 308
 	handle_path /talk/* {
 		header X-Robots-Tag "noindex, nofollow"
-		@private path /tools/* /png/* *.py *.sh *.md
+		@private path /tools/* /png/* *.py *.sh *.md */.gitignore
 		respond @private 404
 		root * /srv/talk
 		# /talk/ opens the current deck; the first deck stays at /talk/vibe-process.html.
