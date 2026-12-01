@@ -57,7 +57,7 @@ button.on { border-color: var(--a); color: var(--a); }
     <div class="btns">
       <button id="bPrev">← 上一步</button><button id="bNext">下一步 →</button>
       <button id="bReset">计时清零</button><button id="bFont">字号</button>
-      <button id="bEdit">编辑讲稿</button><button id="bRevert">恢复本页原稿</button><button id="bExport">导出改动</button>
+      <button id="bEdit">编辑讲稿</button><button id="bRevert">恢复本页原稿</button><button id="bExport">导出改动</button><button id="bClear">清空全部改动</button>
     </div>
     <div class="small" id="status">等待主窗口……在放映窗口按 P 打开本页，两个窗口会自动同步。</div>
   </div>
@@ -80,18 +80,25 @@ const key = id => `oa-notes:${track}:${id}`;
 const orig = id => (window.NOTES?.[track] || {})[id];
 function drawNotes(id) {
   shownId = id;
-  const n = orig(id), saved = localStorage.getItem(key(id));
-  const body = saved ?? (n ? n.html : `<p class="small">这一页在 ${track} 讲稿里没有对应段落。</p>`);
+  const n = orig(id), rec = load(id);
+  const body = rec ? rec.html : (n ? n.html : `<p class="small">这一页在 ${track} 讲稿里没有对应段落。</p>`);
+  const stale = rec && n && rec.base !== n.html;  // md 在你改过之后又更新了
   document.getElementById('notes').innerHTML =
-    `<h2>${id}${n ? ' · ' + n.title : ''}${saved != null ? '<span class="edited">已修改（本浏览器）</span>' : ''}</h2><div id="nbody">${body}</div>`;
+    `<h2>${id}${n ? ' · ' + n.title : ''}${rec ? '<span class="edited">已修改（本浏览器）</span>' : ''}${stale ? '<span class="edited">原稿已更新，点“恢复本页原稿”看新稿</span>' : ''}</h2><div id="nbody">${body}</div>`;
   const nb = document.getElementById('nbody');
   nb.contentEditable = editing ? 'true' : 'false';
   nb.addEventListener('input', () => {
-    localStorage.setItem(key(id), nb.innerHTML);
+    localStorage.setItem(key(id), JSON.stringify({ html: nb.innerHTML, base: rec ? rec.base : (n ? n.html : '') }));
     const h = document.querySelector('#notes h2');
     if (!h.querySelector('.edited')) h.insertAdjacentHTML('beforeend', '<span class="edited">已修改（本浏览器）</span>');
   });
   if (fontScale !== 1) fontApply();
+}
+// 存的是 {html, base}；base 是开始改时的原稿，用来发现 md 后来又更新了。旧格式（纯 HTML）当作 base 未知。
+function load(id) {
+  const raw = localStorage.getItem(key(id)); if (raw == null) return null;
+  try { const o = JSON.parse(raw); if (o && typeof o.html === 'string') return o; } catch (e) {}
+  return { html: raw, base: null };
 }
 function fontApply() { document.querySelectorAll('#nbody p:not(.screen):not(.todo), #nbody li').forEach(x => x.style.fontSize = (22 * fontScale) + 'px'); }
 function editedIds() {
@@ -153,11 +160,16 @@ document.getElementById('bRevert').onclick = () => {
   if (!confirm(`丢掉 ${shownId} 的改动，恢复成 md 生成的原稿？`)) return;
   localStorage.removeItem(key(shownId)); drawNotes(shownId);
 };
+document.getElementById('bClear').onclick = () => {
+  const ids = editedIds(); if (!ids.length) return;
+  if (!confirm(`丢掉 ${track} 版本里 ${ids.length} 页的改动（${ids.join('、')}），全部恢复成 md 生成的原稿？建议先“导出改动”。`)) return;
+  ids.forEach(id => localStorage.removeItem(key(id))); if (shownId) drawNotes(shownId);
+};
 document.getElementById('bExport').onclick = () => {
   const ids = editedIds();
   if (!ids.length) { alert('这个版本（' + track + '）还没有改动。'); return; }
   const md = `# 演讲者视图里的讲稿改动（${track}，${new Date().toLocaleString()}）\n\n按页替换 talk-${track}.md 里对应的段落，然后运行 python3 build-notes.py。\n\n` +
-    ids.map(id => `### ${id} ${orig(id)?.title || ''}\n\n${toText(localStorage.getItem(key(id)))}\n`).join('\n');
+    ids.map(id => `### ${id} ${orig(id)?.title || ''}\n\n${toText(load(id).html)}\n`).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
   a.download = `notes-edits-${track}.md`; a.click(); URL.revokeObjectURL(a.href);
